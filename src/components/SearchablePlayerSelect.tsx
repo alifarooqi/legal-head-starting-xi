@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { activeRoster, getPlayer } from '../data/roster'
+import { usePlayer, usePlayerDirectory } from '../state/players'
 import type { PositionGroup } from '../types'
 import { flagUrl } from '../utils/assets'
 
@@ -12,6 +12,8 @@ interface SearchablePlayerSelectProps {
   placeholder?: string
   managerFirst?: boolean
   id?: string
+  /** Opens the quick-add dialog, prefilled with whatever was typed. */
+  onAddPlayer?: (query: string) => void
 }
 
 const GROUP_ORDER: Record<PositionGroup, number> = { GK: 0, DEF: 1, MID: 2, FWD: 3, MGR: 4 }
@@ -37,6 +39,7 @@ export function SearchablePlayerSelect({
   placeholder = 'Choose player',
   managerFirst = false,
   id,
+  onAddPlayer,
 }: SearchablePlayerSelectProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -46,10 +49,11 @@ export function SearchablePlayerSelect({
   const menuRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const selected = getPlayer(value)
+  const selected = usePlayer(value)
+  const { active } = usePlayerDirectory()
 
   const sorted = useMemo(() => {
-    const list = [...activeRoster]
+    const list = [...active]
     list.sort((a, b) => {
       const groupDelta = GROUP_ORDER[a.defaultPositionGroup] - GROUP_ORDER[b.defaultPositionGroup]
       if (groupDelta !== 0) return groupDelta
@@ -59,7 +63,7 @@ export function SearchablePlayerSelect({
       list.sort((a, b) => Number(b.defaultPositionGroup === 'MGR') - Number(a.defaultPositionGroup === 'MGR'))
     }
     return list
-  }, [managerFirst])
+  }, [active, managerFirst])
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -93,6 +97,18 @@ export function SearchablePlayerSelect({
       window.removeEventListener('resize', updateRect)
       window.removeEventListener('scroll', updateRect, true)
     }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setOpen(false)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
   }, [open])
 
   useEffect(() => {
@@ -246,6 +262,23 @@ export function SearchablePlayerSelect({
 
                 {filtered.length === 0 ? <p className="player-menu-empty">No players match “{query}”.</p> : null}
               </div>
+
+              {onAddPlayer ? (
+                <button
+                  type="button"
+                  className="player-menu-add"
+                  onClick={() => {
+                    const name = query.trim()
+                    setOpen(false)
+                    onAddPlayer(name)
+                  }}
+                >
+                  <span className="player-menu-add-plus" aria-hidden="true">
+                    +
+                  </span>
+                  {query.trim() ? `Add “${query.trim()}” as a new player` : 'Add a new player'}
+                </button>
+              ) : null}
             </div>,
             document.body,
           )

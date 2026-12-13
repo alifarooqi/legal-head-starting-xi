@@ -1,5 +1,5 @@
-import { getPlayer } from '../../data/roster'
 import type { Selection } from '../../types'
+import { usePlayer } from '../../state/players'
 import { resolveAvatar } from '../../utils/selection'
 import { PlayerNamePill } from './PlayerNamePill'
 
@@ -8,7 +8,7 @@ interface ManagerBlockProps {
 }
 
 export function ManagerBlock({ selection }: ManagerBlockProps) {
-  const player = getPlayer(selection.playerId)
+  const player = usePlayer(selection.playerId)
   const avatar = resolveAvatar(selection, player, 'MGR')
 
   return (

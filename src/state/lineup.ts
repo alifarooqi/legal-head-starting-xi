@@ -6,23 +6,20 @@ import {
   MIN_SUBS,
 } from '../config/template'
 import { backgrounds } from '../data/backgrounds'
+import { countries } from '../data/countries'
 import { formations, getFormation } from '../data/formations'
-import { activeRoster, getPlayer } from '../data/roster'
-import {
-  sampleCaptainId,
-  sampleManagerId,
-  sampleMatch,
-  sampleStarterIds,
-  sampleSubIds,
-} from '../data/sample'
+import { activeRoster, playersById } from '../data/roster'
 import { clampBadge } from '../utils/badge'
 import type {
   AvatarSelection,
   BadgeStyle,
+  CustomPlayerTarget,
   KitSelection,
   LineupAction,
   LineupState,
   MatchDetails,
+  Player,
+  PositionGroup,
   Selection,
 } from '../types'
 
@@ -31,6 +28,8 @@ export const STORAGE_KEY = 'legal-head:lineup:v1'
 const KITS: KitSelection[] = ['auto', 'outfield', 'goalkeeper', 'alternate', 'manager']
 const BADGE_STYLES: BadgeStyle[] = ['auto', 'gold', 'bare']
 const AVATARS: AvatarSelection[] = ['auto', 'photo', 'kit']
+const POSITION_GROUPS: PositionGroup[] = ['GK', 'DEF', 'MID', 'FWD', 'MGR']
+const FLAG_CODES = new Set(countries.map((country) => country.code))
 const BACKGROUND_IDS = new Set(backgrounds.map((background) => background.id))
 const FORMATION_IDS = new Set(formations.map((formation) => formation.id))
 
@@ -40,31 +39,6 @@ export function emptySelection(): Selection {
 
 function selection(playerId: string | null, patch: Partial<Selection> = {}): Selection {
   return { ...emptySelection(), playerId, ...patch }
-}
-
-export function createSampleState(): LineupState {
-  const formation = getFormation(DEFAULT_FORMATION_ID)
-  const starters: Record<string, Selection> = {}
-
-  for (const slot of formation.slots) {
-    const playerId = sampleStarterIds[slot.id] ?? null
-    starters[slot.id] = selection(playerId, {
-      badge: playerId && playerId === sampleCaptainId ? 'C' : '',
-    })
-  }
-
-  return {
-    version: 1,
-    match: { ...sampleMatch },
-    design: {
-      backgroundId: DEFAULT_BACKGROUND_ID,
-      formationId: DEFAULT_FORMATION_ID,
-      subCount: DEFAULT_SUB_COUNT,
-    },
-    starters,
-    subs: Array.from({ length: DEFAULT_SUB_COUNT }, (_, index) => selection(sampleSubIds[index] ?? null)),
-    manager: selection(sampleManagerId),
-  }
 }
 
 export function createEmptyState(): LineupState {
@@ -83,6 +57,7 @@ export function createEmptyState(): LineupState {
     starters,
     subs: Array.from({ length: DEFAULT_SUB_COUNT }, () => emptySelection()),
     manager: emptySelection(),
+    customPlayers: [],
   }
 }
 
@@ -94,9 +69,9 @@ function asString(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback
 }
 
-export function normalizeSelection(value: unknown): Selection {
+export function normalizeSelection(value: unknown, known: Map<string, Player> = playersById): Selection {
   if (!isRecord(value)) return emptySelection()
-  const playerId = typeof value.playerId === 'string' && getPlayer(value.playerId) ? value.playerId : null
+  const playerId = typeof value.playerId === 'string' && known.has(value.playerId) ? value.playerId : null
   const badge = clampBadge(asString(value.badge))
   const badgeStyle = BADGE_STYLES.includes(value.badgeStyle as BadgeStyle)
     ? (value.badgeStyle as BadgeStyle)
@@ -106,13 +81,17 @@ export function normalizeSelection(value: unknown): Selection {
   return { playerId, badge, badgeStyle, kit, avatar }
 }
 
+function emptyMatch(): MatchDetails {
+  return { opponent: '', date: '', time: '', location: '' }
+}
+
 function normalizeMatch(value: unknown): MatchDetails {
-  if (!isRecord(value)) return { ...sampleMatch }
+  if (!isRecord(value)) return emptyMatch()
   return {
-    opponent: asString(value.opponent, sampleMatch.opponent),
-    date: asString(value.date, sampleMatch.date),
-    time: asString(value.time, sampleMatch.time),
-    location: asString(value.location, sampleMatch.location),
+    opponent: asString(value.opponent, ''),
+    date: asString(value.date, ''),
+    time: asString(value.time, ''),
+    location: asString(value.location, ''),
   }
 }
 
@@ -121,9 +100,24 @@ function clampSubCount(value: unknown): number {
   return Math.min(MAX_SUBS, Math.max(MIN_SUBS, count))
 }
 
+function normalizeCustomPlayer(value: unknown): Player | null {
+  if (!isRecord(value)) return null
+  const id = asString(value.id).trim()
+  const name = asString(value.name).trim().replace(/\s+/g, ' ').toUpperCase().slice(0, 26)
+  if (!id || !name) return null
+  if (playersById.has(id)) return null
+
+  const group = POSITION_GROUPS.includes(value.defaultPositionGroup as PositionGroup)
+    ? (value.defaultPositionGroup as PositionGroup)
+    : 'MID'
+  const nationality = FLAG_CODES.has(asString(value.nationality)) ? asString(value.nationality) : 'trialist'
+
+  return { id, name, nationality, defaultPositionGroup: group }
+}
+
 /** Leniently repair a saved or imported lineup so the UI never sees bad data. */
 export function normalizeState(value: unknown): LineupState {
-  const base = createSampleState()
+  const base = createEmptyState()
   if (!isRecord(value)) return base
 
   const designValue = isRecord(value.design) ? value.design : {}
@@ -133,14 +127,27 @@ export function normalizeState(value: unknown): LineupState {
   const formation = getFormation(formationId)
   const subCount = clampSubCount(designValue.subCount)
 
+  const customValue = Array.isArray(value.customPlayers) ? value.customPlayers : []
+  const seenIds = new Set<string>()
+  const customPlayers: Player[] = []
+  for (const entry of customValue) {
+    const player = normalizeCustomPlayer(entry)
+    if (!player || seenIds.has(player.id)) continue
+    seenIds.add(player.id)
+    customPlayers.push(player)
+  }
+
+  const known = new Map(playersById)
+  for (const player of customPlayers) known.set(player.id, player)
+
   const startersValue = isRecord(value.starters) ? value.starters : {}
   const starters: Record<string, Selection> = {}
   for (const slot of formation.slots) {
-    starters[slot.id] = normalizeSelection(startersValue[slot.id])
+    starters[slot.id] = normalizeSelection(startersValue[slot.id], known)
   }
 
   const subsValue = Array.isArray(value.subs) ? value.subs : []
-  const subs = Array.from({ length: subCount }, (_, index) => normalizeSelection(subsValue[index]))
+  const subs = Array.from({ length: subCount }, (_, index) => normalizeSelection(subsValue[index], known))
 
   return {
     version: 1,
@@ -154,7 +161,8 @@ export function normalizeState(value: unknown): LineupState {
     },
     starters,
     subs,
-    manager: normalizeSelection(value.manager),
+    manager: normalizeSelection(value.manager, known),
+    customPlayers,
   }
 }
 
@@ -170,10 +178,10 @@ export function parseLineupFile(value: unknown): LineupState {
 export function loadStoredState(): LineupState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return createSampleState()
+    if (!raw) return createEmptyState()
     return normalizeState(JSON.parse(raw) as unknown)
   } catch {
-    return createSampleState()
+    return createEmptyState()
   }
 }
 
@@ -214,6 +222,21 @@ function carryStarters(state: LineupState, nextFormationId: string): Record<stri
   }
 
   return result
+}
+
+function assignPlayer(state: LineupState, target: CustomPlayerTarget, playerId: string): LineupState {
+  if (target.kind === 'starter') {
+    const current = state.starters[target.slotId] ?? emptySelection()
+    return { ...state, starters: { ...state.starters, [target.slotId]: { ...current, playerId } } }
+  }
+  if (target.kind === 'sub') {
+    if (!state.subs[target.index]) return state
+    return {
+      ...state,
+      subs: state.subs.map((sub, index) => (index === target.index ? { ...sub, playerId } : sub)),
+    }
+  }
+  return { ...state, manager: { ...state.manager, playerId } }
 }
 
 export function lineupReducer(state: LineupState, action: LineupAction): LineupState {
@@ -283,11 +306,29 @@ export function lineupReducer(state: LineupState, action: LineupAction): LineupS
     case 'SET_MANAGER_OVERRIDE':
       return { ...state, manager: { ...state.manager, ...action.patch } }
 
+    case 'ADD_CUSTOM_PLAYER': {
+      const player = normalizeCustomPlayer(action.player)
+      if (!player || state.customPlayers.some((entry) => entry.id === player.id)) return state
+      const next: LineupState = { ...state, customPlayers: [...state.customPlayers, player] }
+      if (!action.assignTo) return next
+      return assignPlayer(next, action.assignTo, player.id)
+    }
+
+    case 'REMOVE_CUSTOM_PLAYER': {
+      if (!state.customPlayers.some((player) => player.id === action.playerId)) return state
+      const clear = (value: Selection): Selection =>
+        value.playerId === action.playerId ? { ...value, playerId: null, badge: '' } : value
+      return {
+        ...state,
+        customPlayers: state.customPlayers.filter((player) => player.id !== action.playerId),
+        starters: Object.fromEntries(Object.entries(state.starters).map(([slotId, value]) => [slotId, clear(value)])),
+        subs: state.subs.map(clear),
+        manager: clear(state.manager),
+      }
+    }
+
     case 'IMPORT':
       return normalizeState(action.state)
-
-    case 'LOAD_SAMPLE':
-      return createSampleState()
 
     case 'CLEAR_SELECTIONS': {
       const starters: Record<string, Selection> = {}
@@ -313,7 +354,7 @@ export function lineupReducer(state: LineupState, action: LineupAction): LineupS
         }
       }
 
-      const available = activeRoster.filter((player) => !used.has(player.id))
+      const available = [...activeRoster, ...state.customPlayers].filter((player) => !used.has(player.id))
       const outfieldAvailable = available.filter((player) => player.defaultPositionGroup !== 'MGR')
       const take = (group: string): string | null => {
         const index = outfieldAvailable.findIndex((player) => player.defaultPositionGroup === group)

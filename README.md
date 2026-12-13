@@ -4,7 +4,7 @@ A local-first, static matchday graphic builder for Legal Head FC. Pick the
 opponent and kick-off details, choose a formation, fill the XI and bench, then
 download a crisp 1080 × 1350 portrait PNG — or 2160 × 2700 at 2×.
 
-Built from slide 4 of `assets/LegalHead_StartingXI_2026_Template.key` and
+Built from the slide 4 layout in `assets/LegalHead_StartingXI_2026_Template.key` and
 designed to run entirely in the browser. No backend, database, paid API or
 build-time secrets.
 
@@ -30,10 +30,14 @@ build-time secrets.
   purple kit and glove icon automatically.
 - Local PNG export at **2×** (default) or **1×** with fonts and images embedded
   before capture.
+- **Quick add** for anyone not in the squad: name, flag and position, straight
+  from the panel or from any player dropdown. Unknown or missing countries fall
+  back to the Legal Head Tryouts badge.
 - Autosave to `localStorage`, plus lineup JSON export/import for backups and
-  moving a lineup between devices.
+  moving a lineup between devices. Custom players travel with the lineup.
 - Responsive studio UI: preview beside the controls on desktop, stacked on
-  mobile.
+  mobile, with the player picker and quick-add dialog turning into bottom
+  sheets on phones.
 
 ## Quick start
 
@@ -72,11 +76,15 @@ grouped by position. Countries were collected as free text on that sheet, so
 spelling maps (`Pakistan`/`Pakistani` → `pk`, `Britain`/`UK`/`United Kingdom` →
 `gb`, `CHINA` → `cn`, and so on).
 
-The included sample is the slide-4 lineup: Ryan in goal, Naveed up front, Ali
-captain and Simon as manager. Its bench still uses the three template
-trialists (Cris, Muaadh, Waqas); they are kept in the roster with
-`active: false` so the sample resolves, but they do not appear in the player
-picker. Delete them once the sample no longer needs to match the old template.
+A fresh browser opens with an empty graphic — no demo lineup. Use **Add
+player** in the Starting XI header, or the add button at the bottom of any
+player dropdown, to create someone on the spot. A player added from a dropdown
+is assigned to that slot immediately. Quick-add players are stored with the
+lineup and listed under **Custom players**, where they can be removed.
+
+Three trialists from the 2025-26 template (Cris, Muaadh, Waqas) are kept with
+`active: false`: they never appear in the picker, but older saved lineups that
+referenced them still resolve. Delete those lines if you want them gone.
 
 Nationality codes are ISO 3166-1 alpha-2 codes (`pk`, `ar`, `hk`, `kz`, …) or
 home-nation codes (`gb-eng`, `gb-sct`, `gb-wls`, `gb-nir`). Add any new flag as
@@ -111,7 +119,7 @@ size.
 
 - Autosave key: `legal-head:lineup:v1`.
 - JSON files use `version: 1` and contain `match`, `design`, `starters`,
-  `subs` and `manager`.
+  `subs`, `manager` and `customPlayers`.
 - Imported files are normalised: unknown players, kits, backgrounds, badge
   styles and formations fall back safely, and substitute counts are clamped to
   0–7. Files without a `badgeStyle` default to `auto`.
@@ -159,15 +167,18 @@ src/
     PreviewStage.tsx          scaled preview, export controls
     MatchdayGraphic.tsx       1080 × 1350 composition
     SearchablePlayerSelect.tsx
+    AddPlayerDialog.tsx       quick-add sheet with flag search
+    ErrorBoundary.tsx         crash screen with a reset action
     PlayerOverrides.tsx
     graphic/                  pitch player, bench player, manager, name pill
     ui/Icons.tsx
   config/                     canvas geometry and branding constants
-  data/                       roster, formations, backgrounds, sample lineup
+  data/                       roster, formations, backgrounds, countries
   hooks/useElementSize.ts
   state/lineup.ts             reducer, validation, localStorage
+  state/players.tsx           roster + custom player lookup context
   styles/                     graphic.css (canvas), app.css (studio)
-  utils/                      assets, dates, duplicates, export, JSON files
+  utils/                      assets, badge, duplicates, export, JSON files
 public/assets/                backgrounds, branding, kits, flags, people
 assets/                       original supplied template and source artwork
 docs/preview.jpg              README preview

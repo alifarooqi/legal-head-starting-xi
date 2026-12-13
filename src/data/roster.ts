@@ -90,8 +90,8 @@ export const roster: Player[] = [
     photo: 'people/manager.png',
   },
 
-  // Trialists from the 2025-26 template. Kept so the saved slide 4 sample
-  // still resolves, but hidden from the player picker until they sign.
+  // Trialists from the 2025-26 template. Hidden from the player picker, but
+  // kept so lineups saved before the 2026-27 roster still resolve.
   { id: 'cris', name: 'CRIS', nationality: 'trialist', defaultPositionGroup: 'DEF', active: false },
   { id: 'muaadh', name: 'MUAADH', nationality: 'trialist', defaultPositionGroup: 'FWD', active: false },
   { id: 'waqas', name: 'WAQAS', nationality: 'trialist', defaultPositionGroup: 'MID', active: false },

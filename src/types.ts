@@ -9,6 +9,12 @@ export type AvatarSelection = 'auto' | 'photo' | 'kit'
 /** How the pill badge is filled. `auto` keeps text badges gold and drops the fill for emoji. */
 export type BadgeStyle = 'auto' | 'gold' | 'bare'
 
+export interface Country {
+  /** Flag code, e.g. "hk" or "gb-wls". */
+  code: string
+  name: string
+}
+
 export interface Player {
   /** Stable id used in saved lineups. */
   id: string
@@ -78,7 +84,14 @@ export interface LineupState {
   starters: Record<string, Selection>
   subs: Selection[]
   manager: Selection
+  /** Players added at runtime from the quick-add dialog. */
+  customPlayers: Player[]
 }
+
+export type CustomPlayerTarget =
+  | { kind: 'starter'; slotId: string }
+  | { kind: 'sub'; index: number }
+  | { kind: 'manager' }
 
 export type LineupAction =
   | { type: 'SET_MATCH'; key: keyof MatchDetails; value: string }
@@ -91,8 +104,9 @@ export type LineupAction =
   | { type: 'SET_SUB_OVERRIDE'; index: number; patch: Partial<Selection> }
   | { type: 'SET_MANAGER'; playerId: string | null }
   | { type: 'SET_MANAGER_OVERRIDE'; patch: Partial<Selection> }
+  | { type: 'ADD_CUSTOM_PLAYER'; player: Player; assignTo?: CustomPlayerTarget }
+  | { type: 'REMOVE_CUSTOM_PLAYER'; playerId: string }
   | { type: 'IMPORT'; state: LineupState }
-  | { type: 'LOAD_SAMPLE' }
   | { type: 'CLEAR_SELECTIONS' }
   | { type: 'AUTO_FILL' }
   | { type: 'FIX_DUPLICATES' }

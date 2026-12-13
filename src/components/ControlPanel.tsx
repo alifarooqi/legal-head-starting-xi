@@ -2,11 +2,14 @@ import { useRef, useState, type Dispatch, type ReactNode } from 'react'
 import { MAX_SUBS, MIN_SUBS } from '../config/template'
 import { backgrounds } from '../data/backgrounds'
 import { formations, getFormation } from '../data/formations'
-import { activeRoster, getPlayer } from '../data/roster'
 import { emptySelection } from '../state/lineup'
-import type { DuplicateGroup, LineupAction, LineupState, Selection } from '../types'
+import { usePlayer, usePlayerDirectory } from '../state/players'
+import type { CustomPlayerTarget, DuplicateGroup, LineupAction, LineupState, Player, Selection } from '../types'
+import { flagUrl } from '../utils/assets'
 import { getUsageLabels } from '../utils/duplicates'
+import { createCustomPlayerId } from '../utils/player'
 import { hasPhoto } from '../utils/selection'
+import { AddPlayerDialog, type NewPlayerInput } from './AddPlayerDialog'
 import { PlayerOverrides } from './PlayerOverrides'
 import { SearchablePlayerSelect } from './SearchablePlayerSelect'
 import { AlertIcon, DownloadIcon, GearIcon, PlusIcon, SparkIcon, TrashIcon, UploadIcon } from './ui/Icons'
@@ -48,6 +51,9 @@ interface SelectionRowProps {
   showAvatar?: boolean
   managerFirst?: boolean
   trailing?: ReactNode
+  addTarget: CustomPlayerTarget
+  addLabel: string
+  onRequestAdd: (target: CustomPlayerTarget, label: string, name?: string) => void
 }
 
 function SelectionRow({
@@ -59,9 +65,12 @@ function SelectionRow({
   showAvatar = false,
   managerFirst = false,
   trailing,
+  addTarget,
+  addLabel,
+  onRequestAdd,
 }: SelectionRowProps) {
   const [open, setOpen] = useState(false)
-  const player = getPlayer(selection.playerId)
+  const player = usePlayer(selection.playerId)
   const customised = Boolean(selection.badge) || selection.kit !== 'auto' || selection.avatar !== 'auto'
 
   return (
@@ -73,6 +82,7 @@ function SelectionRow({
           onChange={onSelect}
           disabledIds={disabledIds}
           managerFirst={managerFirst}
+          onAddPlayer={(query) => onRequestAdd(addTarget, addLabel, query)}
         />
         <button
           type="button"
@@ -103,10 +113,41 @@ export function ControlPanel({ state, dispatch, duplicates, onExportJson, onImpo
   const starterLabels = getUsageLabels(state)
   const subLabels = getUsageLabels(state)
   const managerLabels = getUsageLabels(state)
+  const { active, byId } = usePlayerDirectory()
+  const [addDialog, setAddDialog] = useState<{
+    target: CustomPlayerTarget | null
+    label: string | null
+    name: string
+  } | null>(null)
 
   const duplicateLabel = duplicates
-    .map((group) => `${getPlayer(group.playerId)?.name ?? group.playerId} (${group.places.length}×)`)
+    .map((group) => `${byId.get(group.playerId)?.name ?? group.playerId} (${group.places.length}×)`)
     .join(', ')
+
+  const requestAdd = (target: CustomPlayerTarget, label: string, name = '') =>
+    setAddDialog({ target, label, name })
+
+  const handleAddPlayer = (input: NewPlayerInput) => {
+    const player: Player = {
+      id: createCustomPlayerId(),
+      name: input.name.trim().replace(/\s+/g, ' ').toUpperCase(),
+      nationality: input.nationality,
+      defaultPositionGroup: input.group,
+    }
+    dispatch({ type: 'ADD_CUSTOM_PLAYER', player, assignTo: addDialog?.target ?? undefined })
+    setAddDialog(null)
+  }
+
+  const removeCustomPlayer = (player: Player) => {
+    if (
+      !window.confirm(
+        `Remove ${player.name} from the squad? They will also be cleared from the XI, bench and manager.`,
+      )
+    ) {
+      return
+    }
+    dispatch({ type: 'REMOVE_CUSTOM_PLAYER', playerId: player.id })
+  }
 
   return (
     <div className="control-panel">
@@ -245,19 +286,24 @@ export function ControlPanel({ state, dispatch, duplicates, onExportJson, onImpo
         title="Starting XI"
         hint="Gear icon opens badge, kit and photo overrides."
         action={
-          <button
-            type="button"
-            className="btn btn-ghost btn-small"
-            onClick={() => dispatch({ type: 'AUTO_FILL' })}
-          >
-            <SparkIcon className="icon" /> Auto-fill
-          </button>
+          <div className="section-actions">
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => setAddDialog({ target: null, label: null, name: '' })}>
+              <PlusIcon className="icon" /> Add player
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-small"
+              onClick={() => dispatch({ type: 'AUTO_FILL' })}
+            >
+              <SparkIcon className="icon" /> Auto-fill
+            </button>
+          </div>
         }
       >
-        {starterLabels.size >= activeRoster.length ? (
+        {starterLabels.size >= active.length ? (
           <p className="panel-callout">
             Every squad member is currently on the graphic. Use <strong>Clear selection</strong> in a dropdown to free a
-            player, or add more players in <code>src/data/roster.ts</code>.
+            player, or create someone new with <strong>Add player</strong>.
           </p>
         ) : null}
         <div className="selection-list">
@@ -269,6 +315,9 @@ export function ControlPanel({ state, dispatch, duplicates, onExportJson, onImpo
               disabledIds={starterLabels}
               onSelect={(playerId) => dispatch({ type: 'SET_STARTER', slotId: slot.id, playerId })}
               onOverride={(patch) => dispatch({ type: 'SET_STARTER_OVERRIDE', slotId: slot.id, patch })}
+              addTarget={{ kind: 'starter', slotId: slot.id }}
+              addLabel={slot.label}
+              onRequestAdd={requestAdd}
             />
           ))}
         </div>
@@ -297,6 +346,9 @@ export function ControlPanel({ state, dispatch, duplicates, onExportJson, onImpo
               disabledIds={subLabels}
               onSelect={(playerId) => dispatch({ type: 'SET_SUB', index, playerId })}
               onOverride={(patch) => dispatch({ type: 'SET_SUB_OVERRIDE', index, patch })}
+              addTarget={{ kind: 'sub', index }}
+              addLabel={`sub ${index + 1}`}
+              onRequestAdd={requestAdd}
               trailing={
                 <button
                   type="button"
@@ -323,9 +375,39 @@ export function ControlPanel({ state, dispatch, duplicates, onExportJson, onImpo
             showAvatar
             onSelect={(playerId) => dispatch({ type: 'SET_MANAGER', playerId })}
             onOverride={(patch) => dispatch({ type: 'SET_MANAGER_OVERRIDE', patch })}
+            addTarget={{ kind: 'manager' }}
+            addLabel="the manager"
+            onRequestAdd={requestAdd}
           />
         </div>
       </Section>
+
+      {state.customPlayers.length > 0 ? (
+        <Section
+          title="Custom players"
+          hint="Added from this browser and saved with the lineup. Remove one to clear them from the graphic."
+        >
+          <div className="custom-list">
+            {state.customPlayers.map((player) => (
+              <div className="custom-row" key={player.id}>
+                <span className="custom-flag">
+                  <img src={flagUrl(player.nationality)} alt="" />
+                </span>
+                <span className="custom-name">{player.name}</span>
+                <span className="custom-group">{player.defaultPositionGroup}</span>
+                <button
+                  type="button"
+                  className="row-icon-button"
+                  aria-label={`Remove ${player.name}`}
+                  onClick={() => removeCustomPlayer(player)}
+                >
+                  <TrashIcon />
+                </button>
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
 
       <Section
         title="Lineup file"
@@ -337,17 +419,6 @@ export function ControlPanel({ state, dispatch, duplicates, onExportJson, onImpo
           </button>
           <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
             <UploadIcon className="icon" /> Import JSON
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              if (window.confirm('Replace the current lineup with the slide 4 sample?')) {
-                dispatch({ type: 'LOAD_SAMPLE' })
-              }
-            }}
-          >
-            Load slide 4 sample
           </button>
           <button
             type="button"
@@ -373,6 +444,16 @@ export function ControlPanel({ state, dispatch, duplicates, onExportJson, onImpo
           }}
         />
       </Section>
+
+      {addDialog ? (
+        <AddPlayerDialog
+          open
+          initialName={addDialog.name}
+          targetLabel={addDialog.label}
+          onClose={() => setAddDialog(null)}
+          onSubmit={handleAddPlayer}
+        />
+      ) : null}
 
       <footer className="panel-footer">
         <span>Legal Head FC · local-first matchday studio</span>

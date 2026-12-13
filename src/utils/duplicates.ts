@@ -1,5 +1,4 @@
 import { getFormation } from '../data/formations'
-import { getPlayer } from '../data/roster'
 import type { DuplicateGroup, LineupState } from '../types'
 
 interface Usage {
@@ -61,8 +60,4 @@ export function getUsageLabels(state: LineupState, ignore?: { kind: 'starter' | 
   }
 
   return labels
-}
-
-export function duplicateNames(state: LineupState): string[] {
-  return findDuplicates(state).map((group) => getPlayer(group.playerId)?.name ?? group.playerId)
 }

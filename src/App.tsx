@@ -5,6 +5,7 @@ import { AlertIcon, CheckIcon } from './components/ui/Icons'
 import { branding } from './config/branding'
 import type { ExportScale } from './config/template'
 import { loadStoredState, lineupReducer, saveStoredState } from './state/lineup'
+import { PlayersProvider } from './state/players'
 import type { LineupState } from './types'
 import { assetUrl } from './utils/assets'
 import { findDuplicates } from './utils/duplicates'
@@ -83,6 +84,7 @@ export default function App() {
     : 'Saved locally'
 
   return (
+    <PlayersProvider customPlayers={state.customPlayers}>
     <div className="app-shell">
       <header className="app-header">
         <div className="app-brand">
@@ -138,5 +140,6 @@ export default function App() {
         </div>
       ) : null}
     </div>
+    </PlayersProvider>
   )
 }
