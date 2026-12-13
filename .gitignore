@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+
+# Original Keynote/source artwork is kept locally; the site only uses public/assets.
+/assets/

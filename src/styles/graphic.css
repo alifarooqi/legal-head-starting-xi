@@ -1,0 +1,505 @@
+/* ---------------------------------------------------------------------------
+   Matchday graphic — fixed 1080 × 1350 template. Every value is in pixels.
+   --------------------------------------------------------------------------- */
+
+.graphic {
+  position: relative;
+  width: 1080px;
+  height: 1350px;
+  overflow: hidden;
+  background: #05070a;
+  color: #f7f7f5;
+  font-family: 'Inter', system-ui, sans-serif;
+  isolation: isolate;
+}
+
+.graphic *,
+.graphic *::before,
+.graphic *::after {
+  box-sizing: border-box;
+}
+
+.graphic-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.graphic-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 7, 10, 0.94) 0%,
+      rgba(5, 7, 10, 0.66) 14%,
+      rgba(5, 7, 10, 0.12) 30%,
+      rgba(5, 7, 10, 0.04) 54%,
+      rgba(5, 7, 10, 0.5) 79%,
+      rgba(5, 7, 10, 0.95) 100%
+    ),
+    radial-gradient(120% 74% at 50% 28%, rgba(5, 7, 10, 0) 36%, rgba(5, 7, 10, 0.58) 100%);
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.graphic-header {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  height: 160px;
+}
+
+.crest {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 130px;
+  height: 130px;
+  transform: translateX(-50%);
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+}
+
+.sponsor {
+  position: absolute;
+  object-fit: contain;
+}
+
+.sponsor--left {
+  left: 108px;
+  top: 0;
+  width: 202px;
+  opacity: 0.95;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+}
+
+.sponsor--right {
+  right: 62px;
+  top: 36px;
+  width: 248px;
+  opacity: 0.96;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+}
+
+/* Title ------------------------------------------------------------------- */
+
+.title-block {
+  position: absolute;
+  top: 182px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 3;
+}
+
+.graphic-title {
+  margin: 0;
+  font-family: 'Anton', 'Arial Black', sans-serif;
+  font-size: 98px;
+  line-height: 0.95;
+  letter-spacing: 0.5px;
+  color: #f5c518;
+  text-transform: uppercase;
+  text-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.35),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+}
+
+.graphic-opponent {
+  max-width: 940px;
+  margin: 6px auto 0;
+  padding: 0 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: 1.2px;
+  color: #ffffff;
+  text-transform: uppercase;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.graphic-opponent--empty {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.graphic-vs {
+  color: #9aa4ae;
+  margin-right: 2px;
+}
+
+/* Meta banner ------------------------------------------------------------- */
+
+.meta-banner {
+  position: absolute;
+  top: 360px;
+  left: 85px;
+  right: 85px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(4, 8, 13, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 2.4px;
+  color: #f2f3f4;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.meta-banner--empty {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+/* Pitch ------------------------------------------------------------------- */
+
+.pitch {
+  position: absolute;
+  left: 85px;
+  top: 499px;
+  width: 909px;
+  height: 623px;
+  z-index: 2;
+}
+
+.pitch-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.55));
+}
+
+.pitch-players {
+  position: absolute;
+  inset: 0;
+}
+
+.pitch-player {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  transform: translate(-50%, -100%);
+}
+
+.player-kit {
+  height: 84px;
+  width: auto;
+  max-width: 112px;
+  object-fit: contain;
+  filter: drop-shadow(0 9px 12px rgba(0, 0, 0, 0.62));
+}
+
+.player-kit--empty {
+  opacity: 0.2;
+  filter: grayscale(1) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+/* Name pills -------------------------------------------------------------- */
+
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  margin-top: -1px;
+  padding: 0 15px 0 51px;
+  border-radius: 999px;
+  background: #04070b;
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.pill-flag {
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  width: 42px;
+  height: 42px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.94);
+  background: #0a0e13;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.pill-flag img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pill-name {
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-weight: 700;
+  font-size: 31px;
+  line-height: 1;
+  letter-spacing: 0.6px;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.pill-name--mid {
+  font-size: 27px;
+}
+
+.pill-name--long {
+  font-size: 24px;
+}
+
+.pill-badge {
+  --badge-font: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 27px;
+  height: 27px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f5c518;
+  color: #05070a;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: var(--badge-font);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* No fill, so colourful emoji read as themselves on the dark pill. */
+.pill-badge--bare {
+  min-width: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: #f7f7f5;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.pill-badge--emoji {
+  padding: 0 1px;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Inter', sans-serif;
+  font-weight: 400;
+  font-size: calc(var(--badge-font) * 1.4);
+}
+
+.pill-glove {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+  margin-left: -1px;
+}
+
+.pill--empty {
+  padding-left: 20px;
+  padding-right: 20px;
+  background: rgba(4, 7, 11, 0.68);
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  box-shadow: none;
+}
+
+.pill--empty .pill-name {
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.pill--sub {
+  height: 38px;
+  padding: 0 12px 0 44px;
+  gap: 6px;
+}
+
+.pill--sub .pill-flag {
+  width: 36px;
+  height: 36px;
+}
+
+.pill--sub .pill-name {
+  max-width: 160px;
+  font-size: 26px;
+}
+
+.pill--sub .pill-badge {
+  --badge-font: 14px;
+  min-width: 23px;
+  height: 23px;
+}
+
+.pill--sub .pill-glove {
+  width: 19px;
+  height: 19px;
+}
+
+.pill--sub.pill--empty {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.pill--sub.pill--empty .pill-name {
+  font-size: 20px;
+}
+
+.pill--manager {
+  height: 46px;
+  padding-right: 20px;
+  border-radius: 999px 0 0 999px;
+}
+
+/* Bench ------------------------------------------------------------------- */
+
+.bench {
+  position: absolute;
+  left: 46px;
+  right: 46px;
+  bottom: 36px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  z-index: 4;
+}
+
+/* Slots are laid out left to right, so a short bench stays bunched on the
+   left instead of being stretched across the full width. */
+.bench-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 calc(100% / var(--bench-slots, 5));
+  width: calc(100% / var(--bench-slots, 5));
+  min-width: 0;
+}
+
+.bench-kit {
+  height: 90px;
+  width: auto;
+  max-width: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6));
+}
+
+.bench-kit--empty {
+  opacity: 0.18;
+  filter: grayscale(1);
+}
+
+.bench[data-count='6'] .bench-kit {
+  height: 78px;
+  max-width: 84px;
+}
+
+.bench[data-count='7'] .bench-kit {
+  height: 70px;
+  max-width: 76px;
+}
+
+.bench[data-count='6'] .pill--sub {
+  height: 35px;
+  padding-left: 40px;
+  font-size: 24px;
+}
+
+.bench[data-count='7'] .pill--sub {
+  height: 33px;
+  padding-left: 37px;
+}
+
+.bench[data-count='7'] .pill--sub .pill-flag {
+  width: 32px;
+  height: 32px;
+}
+
+.bench[data-count='7'] .pill--sub .pill-name {
+  max-width: 130px;
+  font-size: 22px;
+  letter-spacing: 0.3px;
+}
+
+.bench[data-count='7'] .pill--sub .pill-badge {
+  --badge-font: 12px;
+  min-width: 20px;
+  height: 20px;
+}
+
+.bench[data-count='7'] .pill--sub.pill--empty {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.bench[data-count='7'] .pill--sub.pill--empty .pill-name {
+  font-size: 17px;
+}
+
+/* Manager ----------------------------------------------------------------- */
+
+.manager {
+  position: absolute;
+  right: -2px;
+  bottom: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  z-index: 6;
+}
+
+.manager-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.manager-photo {
+  height: 162px;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+  margin-right: 26px;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.65));
+}
+
+.manager-photo--empty {
+  opacity: 0.18;
+  filter: grayscale(1);
+}
+
+.manager .pill {
+  border-radius: 999px 0 0 999px;
+  margin-top: -4px;
+}
+
+.manager-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding-bottom: 4px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 3.4px;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
