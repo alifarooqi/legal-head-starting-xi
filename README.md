@@ -31,6 +31,10 @@ build-time secrets.
   purple kit and glove icon automatically.
 - Local export at **2×** (default) or **1×**, as **JPG** (default, ~1.1 MB at
   2×) or **PNG** (~8.7 MB at 2×), with fonts and images embedded before capture.
+- **Share** to WhatsApp or Instagram. On a phone this hands a JPG to the OS
+  share sheet, so WhatsApp, Instagram and anything else installed can take it.
+  On desktop it downloads the JPG and opens WhatsApp with the caption filled
+  in; Instagram is app-only, so the file is downloaded with a prompt instead.
 - **Quick add** for anyone not in the squad: name, flag and position, straight
   from the panel or from any player dropdown. Unknown or missing countries fall
   back to the Legal Head Tryouts badge.
@@ -126,6 +130,21 @@ and Instagram, which re-compress uploads anyway: a 2× JPG is about 1.1 MB
 against 8.7 MB for the PNG, with text edges and the pitch texture still clean
 at 100%. Choose PNG if you want a lossless master to drop back into Keynote or
 re-edit later.
+
+### Sharing
+
+The two share buttons sit beside the download button and always share a JPG at
+the selected size, with the caption `Legal Head FC · vs OPPONENT · date ·
+time · venue`.
+
+- **Phones:** the image goes to the native share sheet (`navigator.share`), so
+  you pick WhatsApp, Instagram or any other app. Cancelling shares nothing.
+- **Desktops:** browsers cannot reliably share files, so the studio downloads
+  the JPG, opens WhatsApp Web/Desktop with the caption pre-filled and leaves
+  you to attach the file. Instagram has no web story upload, so the Instagram
+  button downloads the JPG with a reminder to add it from the app.
+- The graphic is 4:5. Instagram places it on its own story background; pinch to
+  fill in the story editor if you want it edge to edge.
 
 ## Lineup files
 

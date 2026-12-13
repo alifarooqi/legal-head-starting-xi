@@ -9,8 +9,10 @@ import { PlayersProvider } from './state/players'
 import type { LineupState } from './types'
 import { assetUrl } from './utils/assets'
 import { findDuplicates } from './utils/duplicates'
-import { exportFileName, exportGraphic } from './utils/exportGraphic'
+import { exportFileName, exportGraphic, renderGraphicBlob } from './utils/exportGraphic'
 import { downloadLineup, readLineupFile } from './utils/lineupFile'
+import { metaLine } from './utils/format'
+import { downloadBlob, shareCaption, shareImage, type ShareTarget } from './utils/share'
 
 interface ToastState {
   id: number
@@ -23,6 +25,7 @@ export default function App() {
   const [exportScale, setExportScale] = useState<ExportScale>(2)
   const [exportFormat, setExportFormat] = useState<ExportFormat>(DEFAULT_EXPORT_FORMAT)
   const [exporting, setExporting] = useState(false)
+  const [sharing, setSharing] = useState<ShareTarget | null>(null)
   const [savedAt, setSavedAt] = useState<number | null>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
   const graphicRef = useRef<HTMLDivElement>(null)
@@ -64,6 +67,58 @@ export default function App() {
       notify('Export failed. Try the 1× size or reload the page.', 'error')
     } finally {
       setExporting(false)
+    }
+  }
+
+  const handleShare = async (target: ShareTarget) => {
+    const node = graphicRef.current
+    if (!node || sharing) return
+    setSharing(target)
+
+    // Opened up front so the browser still counts it as part of the click;
+    // popups opened after the async render are usually blocked.
+    const probe = new File([new Blob()], 'probe.jpg', { type: 'image/jpeg' })
+    const canShareFiles =
+      typeof navigator.share === 'function' &&
+      (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [probe] }))
+    const pendingWindow = target === 'whatsapp' && !canShareFiles ? window.open('about:blank', '_blank') : null
+
+    try {
+      const blob = await renderGraphicBlob(node, { scale: exportScale, format: 'jpg' })
+      const fileName = exportFileName(state, exportScale, 'jpg')
+      const text = shareCaption({
+        opponent: state.match.opponent,
+        date: state.match.date,
+        time: state.match.time,
+        location: state.match.location,
+        meta: metaLine(state.match.date, state.match.time, state.match.location),
+      })
+
+      const result = await shareImage(new File([blob], fileName, { type: 'image/jpeg' }), text)
+      if (result === 'shared' || result === 'cancelled') return
+
+      // Desktop and older browsers cannot hand files to other apps.
+      downloadBlob(blob, fileName)
+      if (target === 'whatsapp') {
+        const url = `https://wa.me/?text=${encodeURIComponent(text)}`
+        const tab =
+          pendingWindow && !pendingWindow.closed ? pendingWindow : window.open(url, '_blank')
+        if (tab) {
+          tab.opener = null
+          tab.location.href = url
+          notify('JPG saved. WhatsApp is open — attach the downloaded image.')
+        } else {
+          notify('JPG saved. Attach it in WhatsApp from your downloads.')
+        }
+      } else {
+        notify('JPG saved. Open Instagram, start a story and add it from your gallery.')
+      }
+    } catch (error) {
+      console.error(error)
+      pendingWindow?.close()
+      notify('Could not prepare the image for sharing.', 'error')
+    } finally {
+      setSharing(null)
     }
   }
 
@@ -126,7 +181,9 @@ export default function App() {
           onExportScaleChange={setExportScale}
           onExportFormatChange={setExportFormat}
           onExport={handleExport}
+          onShare={handleShare}
           exporting={exporting}
+          sharing={sharing}
         />
 
         <aside className="panel-scroll">

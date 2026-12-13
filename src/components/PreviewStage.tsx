@@ -10,7 +10,8 @@ import {
 import { useElementSize } from '../hooks/useElementSize'
 import type { LineupState } from '../types'
 import { MatchdayGraphic } from './MatchdayGraphic'
-import { DownloadIcon } from './ui/Icons'
+import type { ShareTarget } from '../utils/share'
+import { DownloadIcon, InstagramIcon, WhatsAppIcon } from './ui/Icons'
 
 interface PreviewStageProps {
   state: LineupState
@@ -20,7 +21,9 @@ interface PreviewStageProps {
   onExportScaleChange: (scale: ExportScale) => void
   onExportFormatChange: (format: ExportFormat) => void
   onExport: () => void
+  onShare: (target: ShareTarget) => void
   exporting: boolean
+  sharing: ShareTarget | null
 }
 
 export function PreviewStage({
@@ -31,7 +34,9 @@ export function PreviewStage({
   onExportScaleChange,
   onExportFormatChange,
   onExport,
+  onShare,
   exporting,
+  sharing,
 }: PreviewStageProps) {
   const { ref: viewportRef, size } = useElementSize<HTMLDivElement>()
   const availableWidth = Math.max(160, size.width - 44)
@@ -98,10 +103,37 @@ export function PreviewStage({
             </div>
           </div>
         </div>
-        <button type="button" className="btn btn-gold btn-export" onClick={onExport} disabled={exporting}>
-          <DownloadIcon className="icon" />
-          {exporting ? `Rendering ${exportFormat.toUpperCase()}…` : `Download ${exportFormat.toUpperCase()}`}
-        </button>
+        <div className="stage-actions">
+          <div className="share-buttons">
+            <button
+              type="button"
+              className="btn btn-share btn-share--whatsapp"
+              onClick={() => onShare('whatsapp')}
+              disabled={exporting || sharing !== null}
+            >
+              <WhatsAppIcon className="icon" />
+              {sharing === 'whatsapp' ? 'Preparing…' : 'WhatsApp'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-share btn-share--instagram"
+              onClick={() => onShare('instagram')}
+              disabled={exporting || sharing !== null}
+            >
+              <InstagramIcon className="icon" />
+              {sharing === 'instagram' ? 'Preparing…' : 'Instagram'}
+            </button>
+          </div>
+          <button
+            type="button"
+            className="btn btn-gold btn-export"
+            onClick={onExport}
+            disabled={exporting || sharing !== null}
+          >
+            <DownloadIcon className="icon" />
+            {exporting ? `Rendering ${exportFormat.toUpperCase()}…` : `Download ${exportFormat.toUpperCase()}`}
+          </button>
+        </div>
       </div>
     </div>
   )

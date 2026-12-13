@@ -1756,3 +1756,61 @@
     min-height: 46px;
   }
 }
+
+/* Share ------------------------------------------------------------------ */
+
+.stage-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.share-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-share {
+  height: 38px;
+  padding: 0 13px;
+  font-size: 12.5px;
+  background: #0e161e;
+}
+
+.btn-share .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-share--whatsapp:hover:not(:disabled) {
+  border-color: rgba(37, 211, 102, 0.55);
+  color: #7cf2b0;
+}
+
+.btn-share--instagram:hover:not(:disabled) {
+  border-color: rgba(225, 48, 108, 0.55);
+  color: #ff9ec0;
+}
+
+.btn-share:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 940px) {
+  .stage-actions {
+    width: 100%;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .share-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .btn-share {
+    height: 44px;
+  }
+}

@@ -107,3 +107,30 @@ export function CloseIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function WhatsAppIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 3.2a8.7 8.7 0 0 0-7.4 13.3L3.3 20.7l4.3-1.2A8.7 8.7 0 1 0 12 3.2Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.1 8.2c.4-.1.8.1 1 .5l.6 1.2c.1.3.1.6-.1.8l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.5-.2.8-.1l1.2.6c.4.2.6.6.5 1-.2 1-1 1.7-2 1.7-2.9 0-5.3-2.4-5.3-5.3 0-1 .7-1.8 1.7-2Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+
+export function InstagramIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3.3" y="3.3" width="17.4" height="17.4" rx="5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="12" cy="12" r="4.1" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="17.2" cy="6.8" r="1.15" fill="currentColor" />
+    </svg>
+  )
+}

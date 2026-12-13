@@ -46,7 +46,7 @@ async function waitForImages(node: HTMLElement): Promise<void> {
  * The preview is scaled with a CSS transform on a parent, so the node itself
  * stays at template resolution for a crisp export.
  */
-export async function exportGraphic(node: HTMLElement, options: ExportOptions): Promise<void> {
+async function capture(node: HTMLElement, options: Pick<ExportOptions, 'scale' | 'format'>): Promise<string> {
   await waitForFonts()
   await waitForImages(node)
 
@@ -64,10 +64,23 @@ export async function exportGraphic(node: HTMLElement, options: ExportOptions): 
     },
   }
 
-  const dataUrl =
-    options.format === 'png'
-      ? await toPng(node, captureOptions)
-      : await toJpeg(node, { ...captureOptions, quality: JPEG_QUALITY })
+  return options.format === 'png'
+    ? toPng(node, captureOptions)
+    : toJpeg(node, { ...captureOptions, quality: JPEG_QUALITY })
+}
+
+/** Render the graphic to a file, ready for the share sheet. */
+export async function renderGraphicBlob(
+  node: HTMLElement,
+  options: Pick<ExportOptions, 'scale' | 'format'>,
+): Promise<Blob> {
+  const dataUrl = await capture(node, options)
+  const response = await fetch(dataUrl)
+  return response.blob()
+}
+
+export async function exportGraphic(node: HTMLElement, options: ExportOptions): Promise<void> {
+  const dataUrl = await capture(node, options)
 
   const link = document.createElement('a')
   link.download =
