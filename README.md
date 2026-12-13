@@ -2,7 +2,8 @@
 
 A local-first, static matchday graphic builder for Legal Head FC. Pick the
 opponent and kick-off details, choose a formation, fill the XI and bench, then
-download a crisp 1080 × 1350 portrait PNG — or 2160 × 2700 at 2×.
+download a crisp 1080 × 1350 portrait JPG — or 2160 × 2700 at 2×. PNG is one
+click away when you need a lossless file.
 
 Built from the slide 4 layout in `assets/LegalHead_StartingXI_2026_Template.key` and
 designed to run entirely in the browser. No backend, database, paid API or
@@ -28,8 +29,8 @@ build-time secrets.
   manager photo/kit toggle included.
 - Automatic nationality flag and default kit selection; goalkeepers get the
   purple kit and glove icon automatically.
-- Local PNG export at **2×** (default) or **1×** with fonts and images embedded
-  before capture.
+- Local export at **2×** (default) or **1×**, as **JPG** (default, ~1.1 MB at
+  2×) or **PNG** (~8.7 MB at 2×), with fonts and images embedded before capture.
 - **Quick add** for anyone not in the squad: name, flag and position, straight
   from the panel or from any player dropdown. Unknown or missing countries fall
   back to the Legal Head Tryouts badge.
@@ -111,9 +112,20 @@ See [`public/assets/README.md`](public/assets/README.md) for asset specs.
 The preview is CSS-scaled for the screen, but export captures a separate
 unscaled 1080 × 1350 node with [`html-to-image`](https://github.com/bubkoo/html-to-image).
 Fonts are self-hosted through Fontsource and explicitly loaded before capture,
-and all images are same-origin local assets. The default is 2× for a
-2160 × 2700 PNG; switch to 1× in the toolbar if you need the exact template
-size.
+and all images are same-origin local assets.
+
+Two controls sit above the download button:
+
+| | Options | Default |
+| --- | --- | --- |
+| Size | 1× (1080 × 1350) or 2× (2160 × 2700) | 2× |
+| Format | JPG (quality 0.90) or PNG (lossless) | JPG |
+
+JPG is the default because the graphic is photographic and lands on WhatsApp
+and Instagram, which re-compress uploads anyway: a 2× JPG is about 1.1 MB
+against 8.7 MB for the PNG, with text edges and the pitch texture still clean
+at 100%. Choose PNG if you want a lossless master to drop back into Keynote or
+re-edit later.
 
 ## Lineup files
 

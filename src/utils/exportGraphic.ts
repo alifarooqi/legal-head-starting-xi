@@ -1,10 +1,19 @@
-import { toPng } from 'html-to-image'
-import { GRAPHIC_HEIGHT, GRAPHIC_WIDTH, type ExportScale } from '../config/template'
+import { toJpeg, toPng } from 'html-to-image'
+import {
+  GRAPHIC_HEIGHT,
+  GRAPHIC_WIDTH,
+  type ExportFormat,
+  type ExportScale,
+} from '../config/template'
 
 export interface ExportOptions {
   scale: ExportScale
+  format: ExportFormat
   fileName?: string
 }
+
+/** High enough that text edges and the pitch texture hold up on social. */
+const JPEG_QUALITY = 0.9
 
 async function waitForFonts(): Promise<void> {
   if (!('fonts' in document)) return
@@ -41,7 +50,7 @@ export async function exportGraphic(node: HTMLElement, options: ExportOptions): 
   await waitForFonts()
   await waitForImages(node)
 
-  const dataUrl = await toPng(node, {
+  const captureOptions = {
     width: GRAPHIC_WIDTH,
     height: GRAPHIC_HEIGHT,
     pixelRatio: options.scale,
@@ -53,20 +62,30 @@ export async function exportGraphic(node: HTMLElement, options: ExportOptions): 
       width: `${GRAPHIC_WIDTH}px`,
       height: `${GRAPHIC_HEIGHT}px`,
     },
-  })
+  }
+
+  const dataUrl =
+    options.format === 'png'
+      ? await toPng(node, captureOptions)
+      : await toJpeg(node, { ...captureOptions, quality: JPEG_QUALITY })
 
   const link = document.createElement('a')
-  link.download = options.fileName ?? `legal-head-starting-xi-${options.scale}x.png`
+  link.download =
+    options.fileName ?? `legal-head-starting-xi-${options.scale}x.${options.format}`
   link.href = dataUrl
   document.body.appendChild(link)
   link.click()
   link.remove()
 }
 
-export function exportFileName(state: { match: { date: string; opponent: string } }, scale: ExportScale): string {
+export function exportFileName(
+  state: { match: { date: string; opponent: string } },
+  scale: ExportScale,
+  format: ExportFormat,
+): string {
   const parts = ['legal-head-starting-xi']
   if (state.match.date) parts.push(state.match.date)
   if (state.match.opponent) parts.push(state.match.opponent.toLowerCase().replace(/[^a-z0-9]+/g, '-'))
   parts.push(`${scale}x`)
-  return `${parts.join('-')}.png`
+  return `${parts.join('-')}.${format}`
 }

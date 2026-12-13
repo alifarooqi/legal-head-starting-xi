@@ -3,7 +3,7 @@ import { ControlPanel } from './components/ControlPanel'
 import { PreviewStage } from './components/PreviewStage'
 import { AlertIcon, CheckIcon } from './components/ui/Icons'
 import { branding } from './config/branding'
-import type { ExportScale } from './config/template'
+import { DEFAULT_EXPORT_FORMAT, type ExportFormat, type ExportScale } from './config/template'
 import { loadStoredState, lineupReducer, saveStoredState } from './state/lineup'
 import { PlayersProvider } from './state/players'
 import type { LineupState } from './types'
@@ -21,6 +21,7 @@ interface ToastState {
 export default function App() {
   const [state, dispatch] = useReducer(lineupReducer, undefined, loadStoredState)
   const [exportScale, setExportScale] = useState<ExportScale>(2)
+  const [exportFormat, setExportFormat] = useState<ExportFormat>(DEFAULT_EXPORT_FORMAT)
   const [exporting, setExporting] = useState(false)
   const [savedAt, setSavedAt] = useState<number | null>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
@@ -52,12 +53,15 @@ export default function App() {
     try {
       await exportGraphic(node, {
         scale: exportScale,
-        fileName: exportFileName(state, exportScale),
+        format: exportFormat,
+        fileName: exportFileName(state, exportScale, exportFormat),
       })
-      notify(`PNG downloaded at ${1080 * exportScale} × ${1350 * exportScale}.`)
+      notify(
+        `${exportFormat.toUpperCase()} downloaded at ${1080 * exportScale} × ${1350 * exportScale}.`,
+      )
     } catch (error) {
       console.error(error)
-      notify('PNG export failed. Try the 1× size or reload the page.', 'error')
+      notify('Export failed. Try the 1× size or reload the page.', 'error')
     } finally {
       setExporting(false)
     }
@@ -118,7 +122,9 @@ export default function App() {
           state={state}
           graphicRef={graphicRef}
           exportScale={exportScale}
+          exportFormat={exportFormat}
           onExportScaleChange={setExportScale}
+          onExportFormatChange={setExportFormat}
           onExport={handleExport}
           exporting={exporting}
         />

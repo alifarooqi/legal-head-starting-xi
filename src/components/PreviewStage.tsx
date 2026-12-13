@@ -1,5 +1,12 @@
 import type { RefObject } from 'react'
-import { EXPORT_SCALES, GRAPHIC_HEIGHT, GRAPHIC_WIDTH, type ExportScale } from '../config/template'
+import {
+  EXPORT_FORMATS,
+  EXPORT_SCALES,
+  GRAPHIC_HEIGHT,
+  GRAPHIC_WIDTH,
+  type ExportFormat,
+  type ExportScale,
+} from '../config/template'
 import { useElementSize } from '../hooks/useElementSize'
 import type { LineupState } from '../types'
 import { MatchdayGraphic } from './MatchdayGraphic'
@@ -9,7 +16,9 @@ interface PreviewStageProps {
   state: LineupState
   graphicRef: RefObject<HTMLDivElement | null>
   exportScale: ExportScale
+  exportFormat: ExportFormat
   onExportScaleChange: (scale: ExportScale) => void
+  onExportFormatChange: (format: ExportFormat) => void
   onExport: () => void
   exporting: boolean
 }
@@ -18,7 +27,9 @@ export function PreviewStage({
   state,
   graphicRef,
   exportScale,
+  exportFormat,
   onExportScaleChange,
+  onExportFormatChange,
   onExport,
   exporting,
 }: PreviewStageProps) {
@@ -55,24 +66,41 @@ export function PreviewStage({
       </div>
 
       <div className="stage-toolbar">
-        <div className="export-scale">
-          <span className="export-scale-label">PNG size</span>
-          <div className="segmented">
-            {EXPORT_SCALES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                data-active={exportScale === option}
-                onClick={() => onExportScaleChange(option)}
-              >
-                {option}× <span>{1080 * option} × {1350 * option}</span>
-              </button>
-            ))}
+        <div className="export-controls">
+          <div className="export-scale">
+            <span className="export-scale-label">Size</span>
+            <div className="segmented">
+              {EXPORT_SCALES.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  data-active={exportScale === option}
+                  onClick={() => onExportScaleChange(option)}
+                >
+                  {option}× <span>{1080 * option} × {1350 * option}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="export-scale">
+            <span className="export-scale-label">Format</span>
+            <div className="segmented">
+              {EXPORT_FORMATS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  data-active={exportFormat === option}
+                  onClick={() => onExportFormatChange(option)}
+                >
+                  {option.toUpperCase()}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <button type="button" className="btn btn-gold btn-export" onClick={onExport} disabled={exporting}>
           <DownloadIcon className="icon" />
-          {exporting ? 'Rendering PNG…' : 'Download PNG'}
+          {exporting ? `Rendering ${exportFormat.toUpperCase()}…` : `Download ${exportFormat.toUpperCase()}`}
         </button>
       </div>
     </div>
